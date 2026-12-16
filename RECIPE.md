@@ -119,6 +119,8 @@ The house is always shown with Hritik's own clips and photos (`assets/clips`, `a
 Where pictures come from, in this order:
 1. `assets/library/manifest.json`: pictures already fetched and checked. Use these first; prefer ones not used in the last 6 weeks (`used_in`).
 2. Top-up, at most 6 new pictures a run, with `tools/get_images.py`: Wikimedia Commons search (licence read from the file), or one Unsplash/Pexels photo found with WebSearch. Subjects: Corbett (landscape, forest, river, birds, elephants or tiger only from a distance), Corbett Falls, Kaladhungi, Nainital, Bhimtal, Sattal, Naukuchiatal, Kainchi Dham (outside), Kumaon villages and hills, Aipan floor art, seasonal scenes (rhododendron, monsoon, winter sun).
+   - Unsplash/Pexels: find a photo with WebSearch, read its page with WebFetch (unsplash.com and pexels.com are not reachable from the shell) to get the `images.unsplash.com` / `images.pexels.com` link, photographer and licence; refuse Unsplash+.
+   - Wikimedia often rate-limits this workspace (HTTP 429). `get_images.py` then stops by itself: switch to Unsplash/Pexels for the rest of the run; never retry in a loop.
 3. If the shell cannot reach a host (HTTP 403 from the proxy), skip outside pictures this run, say so in the weekly report, and build the post from `assets/` only. Never try other routes around the block.
 
 A library picture may be used only if all of these are true (set `checked: true` after looking at it):

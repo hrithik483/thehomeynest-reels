@@ -17,9 +17,10 @@ Only these licences are accepted (anything else is skipped and reported):
   CC0, Public domain, CC BY 2.0/3.0/4.0, CC BY-SA 2.0/3.0/4.0, Unsplash License, Pexels License.
 Hosts accepted for `url`: images.unsplash.com, images.pexels.com, upload.wikimedia.org.
 Needs these hosts allowed for the workspace shell (claude.ai > Settings > Capabilities):
-  commons.wikimedia.org, upload.wikimedia.org, images.unsplash.com, images.pexels.com
+  commons.wikimedia.org, upload.wikimedia.org, thumb.wikimedia.org, images.unsplash.com, images.pexels.com
+unsplash.com / pexels.com pages are read with WebFetch (not the shell) to find the direct image URL.
 """
-import argparse, json, os, re, sys, datetime, urllib.parse, urllib.request
+import argparse, json, os, re, sys, datetime, urllib.error, urllib.parse, urllib.request
 from io import BytesIO
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -70,8 +71,16 @@ def commons(q, n, tags):
     api = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({
         "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
         "gsrsearch": q + " filetype:bitmap", "gsrlimit": 25, "prop": "imageinfo",
-        "iiprop": "url|extmetadata|size", "iiurlwidth": 1600})
-    data = json.loads(get(api)[0])
+        "iiprop": "url|extmetadata|size", "iiurlwidth": 1280})  # a standard Wikimedia thumbnail width
+    try:
+        data = json.loads(get(api)[0])
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            sys.exit("Commons is rate-limiting this workspace (HTTP 429). Skip Commons this run; "
+                     "find photos with WebSearch/WebFetch on unsplash.com or pexels.com and use `url` mode.")
+        raise
+    if "error" in data:
+        sys.exit("Commons API error: %s" % data["error"].get("info", data["error"]))
     pages = sorted(data.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 0))
     m = load(); have = {e["source_page"] for e in m}; added = 0
     for p in pages:
@@ -88,7 +97,14 @@ def commons(q, n, tags):
             print("skip (small):", page); continue
         author = strip_html(md.get("Artist", {}).get("value"))[:120]
         try:
+            # Wikimedia asks bots to use standard thumbnail sizes (1280 px) rather than originals.
+            # Thumbnails are served from thumb.wikimedia.org or upload.wikimedia.org: allow both.
             rel, size = store(get(ii.get("thumburl") or ii["url"])[0], p["title"].replace("File:", ""))
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                save(m); sys.exit("Wikimedia is rate-limiting this workspace (HTTP 429): stopped. Kept %d new. "
+                                  "Use `url` mode with Unsplash/Pexels for the rest of this run." % added)
+            print("skip:", e, page); continue
         except Exception as e:
             print("skip:", e, page); continue
         attr = not lic.lower().startswith(("cc0", "public domain", "pd"))

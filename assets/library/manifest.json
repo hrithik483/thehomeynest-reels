@@ -1,1 +1,45 @@
-[]
+[
+  {
+    "file": "assets/library/nainital-lake-ringed-by-forested-hills-under-a-blue-sky.jpg",
+    "source": "Unsplash",
+    "source_page": "https://unsplash.com/photos/yMRu3hiAtjM",
+    "license": "Unsplash License",
+    "author": "Shivansh Singh (@snapsbyshivansh)",
+    "attribution_required": false,
+    "credit": "",
+    "what": "Nainital lake ringed by forested hills under a blue sky",
+    "tags": [
+      "nainital",
+      "lake"
+    ],
+    "size": [
+      1600,
+      1200
+    ],
+    "added": "2026-12-16",
+    "used_in": [],
+    "checked": true
+  },
+  {
+    "file": "assets/library/misty-morning-grassland-and-sal-forest-in-jim-corbett-nation.jpg",
+    "source": "Unsplash",
+    "source_page": "https://unsplash.com/photos/FSxtP2ppadI",
+    "license": "Unsplash License",
+    "author": "Naman Jhunjhunwala (@namanjhunjhunwala)",
+    "attribution_required": false,
+    "credit": "",
+    "what": "Misty morning grassland and forest in Jim Corbett National Park",
+    "tags": [
+      "corbett",
+      "forest",
+      "morning"
+    ],
+    "size": [
+      1600,
+      1067
+    ],
+    "added": "2026-12-16",
+    "used_in": [],
+    "checked": true
+  }
+]
