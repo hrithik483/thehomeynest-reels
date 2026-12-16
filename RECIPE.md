@@ -65,6 +65,7 @@ Photos of places (Kainchi, Nainital, Bhimtal, Naukuchiatal) and `tiger.jpg` are 
 - Reels: ffprobe shows 1080×1920, 7–20 s, audio stream present, video bitrate ≤ 4.5 Mbps, file < 15 MB, no location tags in the metadata.
 - Photos: 1080×1350 JPEG, < 8 MB, no EXIF.
 - Contact sheet (reel: 6+ frames; carousel: all slides): text inside safe areas, nothing overlapping, no face, no house number.
+- No repeated picture: `aipan_photo.py` stops if two slides share a source photo or look the same. Also run `python3 tools/check_slides.py --recent 21 photos/<new files>` so a post never reuses a picture posted in the last 3 weeks (an end card is fine to repeat only if its text differs).
 
 ## 8. Publish
 
@@ -72,7 +73,10 @@ Photos of places (Kainchi, Nainital, Bhimtal, Naukuchiatal) and `tiger.jpg` are 
 2. Public URL: `https://hrithik483.github.io/thehomeynest-reels/<path>`. The shell cannot reach github.io: check with WebFetch on `https://hrithik483.github.io/thehomeynest-reels/reels/<batch>.txt` (retry every 2 min, up to 20 min). Queue rows only after it loads.
 3. Add one row per post to the Notion **THN post queue** (`collection://43297883-34cc-8105-9b8e-000b0ddabf83`, on the page The Homey Nest):
    - Name · Type (Reel / Photo / Carousel) · Post at (slot with `+05:30`, is_datetime = 1) · Status Ready (or Hold with the reason in Note)
-   - Caption · Video URL (Reel) or Image URLs (Photo: 1 URL; Carousel: exactly 5 URLs, one per line, in slide order) · Angle · Batch (ISO week, e.g. 2026-W51)
+   - Caption · Angle · Batch (ISO week, e.g. 2026-W51)
+   - Reel: Video URL. Photo: **Image 1**. Carousel: **Image 1 … Image 5**, one URL in each, in slide order, all five filled and all different. These URL columns are what Make posts.
+   - Also copy the same URLs into Image URLs (one per line) as a human-readable record only; Make does not read it (Notion splits linked URLs into pieces, which caused the 14 Dec carousel to repeat one picture).
+   - Before marking a carousel Ready, read the row back and confirm Image 1–5 hold 5 different URLs that match the files in `reels/<batch>.txt`.
 4. Add each queued post to the post log (section 1) of the content plan doc.
 
 ## 9. Housekeeping and data deletion
@@ -107,3 +111,31 @@ Use web search; keep sources; skip what you cannot verify.
 - What other Corbett and Kumaon homestays post (formats and hooks only; never copy or name them).
 - Drive times and distances used in any post: confirm from a current source and write "about".
 Log findings and links in the learning log row.
+
+## 13. Real place photos and own-page screenshots (cloud only, no laptop needed)
+
+The house is always shown with Hritik's own clips and photos (`assets/clips`, `assets/photos`). Outside pictures are only for places around the stay, to make guides and "what's nearby" posts richer. They never replace the house.
+
+Where pictures come from, in this order:
+1. `assets/library/manifest.json`: pictures already fetched and checked. Use these first; prefer ones not used in the last 6 weeks (`used_in`).
+2. Top-up, at most 6 new pictures a run, with `tools/get_images.py`: Wikimedia Commons search (licence read from the file), or one Unsplash/Pexels photo found with WebSearch. Subjects: Corbett (landscape, forest, river, birds, elephants or tiger only from a distance), Corbett Falls, Kaladhungi, Nainital, Bhimtal, Sattal, Naukuchiatal, Kainchi Dham (outside), Kumaon villages and hills, Aipan floor art, seasonal scenes (rhododendron, monsoon, winter sun).
+3. If the shell cannot reach a host (HTTP 403 from the proxy), skip outside pictures this run, say so in the weekly report, and build the post from `assets/` only. Never try other routes around the block.
+
+A library picture may be used only if all of these are true (set `checked: true` after looking at it):
+- No identifiable face (distant crowds where no one can be recognised are fine), no children, no number plates.
+- No hotel, resort or other homestay (no competitor property, logo or signboard), no brand logos.
+- It shows what the caption says, and the place is right (check the Commons description). No AI-generated or heavily filtered look.
+- Wildlife: no baiting, no animals in cages, no flash-lit night shots.
+- Licence is CC0 / public domain / CC BY / CC BY-SA, Unsplash or Pexels. If `attribution_required`, put its `credit` text on the slide (`credit` field) and at the end of the caption.
+
+How to use them (Aipan Luxe stays as in section 4):
+- Inside the temple-arch frame like any place photo, max 2 outside pictures per post, and never on slide 1 of a carousel about the house.
+- A carousel still has exactly 5 slides, ends with the house or the end card, and the guide facts follow section 5 (checked this run).
+- After using one, add the post's file name to its `used_in` list and commit the manifest.
+
+Screenshots (own pages only):
+- Allowed: The Homey Nest's own Airbnb listing and its reviews, and THN's own Instagram profile grid. Not allowed: news, other listings, Google Maps, review sites, or other people's posts.
+- Take them with `tools/screenshot.mjs`, redacting reviewer names, photos, dates and home towns, the host photo, the map, any price, and anything naming the street or house. The tool deletes the capture if an address, phone number or price is still visible.
+- Only real reviews, word for word, never edited or combined; max 1 review post a week. Show them whole with `"fit": "card"` in `aipan_photo.py`.
+- If the page shows a bot check (exit 2), stop; do not retry from other routes. Hritik can capture it in the built-in browser on his laptop and save it to `assets/library/screens/` (optional; the weekly run never waits for this).
+
