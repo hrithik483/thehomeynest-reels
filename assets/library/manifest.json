@@ -39,7 +39,33 @@
       1067
     ],
     "added": "2026-12-16",
-    "used_in": [],
+    "used_in": [
+      "photos/2026-12-21-1930-safari-at-7-4.jpg"
+    ],
+    "checked": true
+  },
+  {
+    "file": "assets/library/spotted-deer-at-a-river-in-jim-corbett-national-park.jpg",
+    "source": "Unsplash",
+    "source_page": "https://unsplash.com/photos/a-couple-of-deer-standing-on-top-of-a-river-SEQOd8D3vI0",
+    "license": "Unsplash License",
+    "author": "Tapan Kumar Choudhury (@tapanstock123)",
+    "attribution_required": false,
+    "credit": "",
+    "what": "Spotted deer at a river in Jim Corbett National Park",
+    "tags": [
+      "corbett",
+      "deer",
+      "river"
+    ],
+    "size": [
+      1600,
+      900
+    ],
+    "added": "2026-12-19",
+    "used_in": [
+      "photos/2026-12-24-1930-corbett-zones-winter-1.jpg"
+    ],
     "checked": true
   }
 ]
